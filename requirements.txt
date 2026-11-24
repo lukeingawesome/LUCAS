@@ -1,0 +1,16 @@
+torch==2.8.0
+torchvision==0.23.0
+transformers==4.57.1
+huggingface_hub==0.36.2
+peft==0.20.0
+safetensors==0.8.0
+numpy==2.2.6
+pandas>=2.3
+pyarrow>=17
+pillow>=10.4
+scikit-learn>=1.5
+pydicom==3.0.2
+pylibjpeg==2.1.0
+pylibjpeg-libjpeg==2.4.0
+pylibjpeg-openjpeg==2.6.0
+pylibjpeg-rle==2.2.0

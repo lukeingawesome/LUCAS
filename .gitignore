@@ -1,0 +1,25 @@
+# data and outputs
+*.csv
+*.json
+*.txt
+!requirements.txt
+*.parquet
+*.npy
+*.npz
+runs/
+features/
+results/
+
+# weights
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.safetensors
+
+# caches
+__pycache__/
+*.pyc
+.cache/
+.ipynb_checkpoints/
+*.egg-info/
