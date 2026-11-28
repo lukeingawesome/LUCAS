@@ -5,9 +5,9 @@ and the image encoder learns to agree with that CT volume, its report, or both.
 
 | Model | Trained against | Weights |
 |---|---|---|
-| LUCAS-Tri | CT volume and CT report | `HF_REPO_PLACEHOLDER/LUCAS-Tri` |
-| LUCAS-CT | CT volume | `HF_REPO_PLACEHOLDER/LUCAS-CT` |
-| LUCAS-Report | CT report | `HF_REPO_PLACEHOLDER/LUCAS-Report` |
+| LUCAS-Tri | CT volume and CT report | `lukeingawesome/LUCAS-Tri` |
+| LUCAS-CT | CT volume | `lukeingawesome/LUCAS-CT` |
+| LUCAS-Report | CT report | `lukeingawesome/LUCAS-Report` |
 
 All three are DINOv2 ViT-B/14 image encoders that take 560 x 560 inputs. The feature used in the paper is the CLS token joined with the
 mean of the patch tokens (1,536 values), L2-normalised, with a linear head on top.
@@ -101,7 +101,7 @@ OUT=runs/lucas_report bash training/scripts/lucas_report.sh
 ```
 
 - `VISION` is the starting image encoder, a DINOv2 ViT-B/14 folder in Hugging Face format. All three models start from the same one.
-- `TEXT` is the Chest2Vec-0.6B report encoder. It is trained with LoRA (rank 16).
+- `TEXT` is the report encoder, [chest2vec_0.6B_kor](https://huggingface.co/lukeingawesome/chest2vec_0.6B_kor) (`hf download lukeingawesome/chest2vec_0.6B_kor --local-dir chest2vec`). It is trained with LoRA (rank 16) at learning rate 1e-4.
 - `SEED` sets the seed. The paper used 42, 43 and 44.
 - `GPUS` selects the GPUs. The global batch stays 240 for any GPU count that divides it.
 - `SUB_BATCH` (LUCAS-Tri and LUCAS-CT only) sets how many examples pass through the network at once. Lower it on GPUs with less

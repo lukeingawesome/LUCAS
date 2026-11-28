@@ -43,7 +43,7 @@ def parse_args():
     p.add_argument("--base-weight", type=float, default=1.0)
     p.add_argument("--text-weight", type=float, default=0.0, help="0 = LUCAS-CT, 1 = LUCAS-Tri")
     p.add_argument("--text", default="")
-    p.add_argument("--lr-text", type=float, default=5e-5)
+    p.add_argument("--lr-text", type=float, default=1e-4)
     p.add_argument("--lora-rank", type=int, default=16)
     p.add_argument("--max-length", type=int, default=256)
     p.add_argument("--selection", choices=["ct", "text", "mean"], default="mean")

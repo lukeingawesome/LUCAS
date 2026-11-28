@@ -3,9 +3,9 @@ import torch
 from PIL import Image
 
 MODELS = {
-    "LUCAS-Tri": "HF_REPO_PLACEHOLDER/LUCAS-Tri",
-    "LUCAS-CT": "HF_REPO_PLACEHOLDER/LUCAS-CT",
-    "LUCAS-Report": "HF_REPO_PLACEHOLDER/LUCAS-Report",
+    "LUCAS-Tri": "lukeingawesome/LUCAS-Tri",
+    "LUCAS-CT": "lukeingawesome/LUCAS-CT",
+    "LUCAS-Report": "lukeingawesome/LUCAS-Report",
 }
 IMAGE_SIZE = 560
 MEAN, STD = 0.5307, 0.2583
