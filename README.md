@@ -5,9 +5,9 @@ and the image encoder learns to agree with that CT volume, its report, or both.
 
 | Model | Trained against | Weights |
 |---|---|---|
-| LUCAS-Tri | CT volume and CT report | `lukeingawesome/LUCAS-Tri` |
-| LUCAS-CT | CT volume | `lukeingawesome/LUCAS-CT` |
-| LUCAS-Report | CT report | `lukeingawesome/LUCAS-Report` |
+| LUCAS-Tri | CT volume and CT report | [lukeingawesome/LUCAS-Tri](https://huggingface.co/lukeingawesome/LUCAS-Tri) |
+| LUCAS-CT | CT volume | [lukeingawesome/LUCAS-CT](https://huggingface.co/lukeingawesome/LUCAS-CT) |
+| LUCAS-Report | CT report | [lukeingawesome/LUCAS-Report](https://huggingface.co/lukeingawesome/LUCAS-Report) |
 
 All three are DINOv2 ViT-B/14 image encoders that take 560 x 560 inputs. The feature used in the paper is the CLS token joined with the
 mean of the patch tokens (1,536 values), L2-normalised, with a linear head on top.
@@ -126,3 +126,9 @@ all models, and each draw keeps the prevalence of the pool. `results/adaptation.
 ## Citation
 
 Reference to be added on publication.
+
+## Licence
+
+The code is released under the MIT licence (`LICENSE`). The pretrained LUCAS-Tri, LUCAS-CT and LUCAS-Report weights are released for
+non-commercial research use only, under CC BY-NC 4.0. They are not a medical device, must not be used for diagnosis or treatment
+decisions, and do not replace CT.
