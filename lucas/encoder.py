@@ -41,7 +41,8 @@ def encode(model, pixel_values):
     return torch.nn.functional.normalize(features, dim=1)
 
 
-def extract_features(model, paths, device="cpu", batch_size=32, num_workers=4):
+def extract_features(model, paths, device="cpu", batch_size=32, num_workers=4, bf16=True):
+    """bf16=True (the paper setting) runs in bfloat16 on a GPU; float32 is used on CPU or when bf16=False."""
     from torch.utils.data import DataLoader, Dataset
 
     class Images(Dataset):
@@ -53,7 +54,7 @@ def extract_features(model, paths, device="cpu", batch_size=32, num_workers=4):
                 return preprocess(image)
 
     loader = DataLoader(Images(), batch_size=batch_size, num_workers=num_workers)
-    dtype = torch.bfloat16 if str(device).startswith("cuda") else torch.float32
+    dtype = torch.bfloat16 if bf16 and str(device).startswith("cuda") else torch.float32
     out = []
     for batch in loader:
         with torch.autocast(torch.device(device).type, dtype=dtype, enabled=dtype == torch.bfloat16):

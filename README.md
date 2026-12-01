@@ -35,6 +35,23 @@ features = extract_features(encoder, ["cxr_001.png", "cxr_002.png"], device="cud
 Images are padded to a square with black borders before resizing, as in training. `tutorial/tutorial.ipynb` goes from a labelled CSV
 to a linear probe with patient-level bootstrap confidence intervals.
 
+## Demo
+
+`demo/images/` holds 20 posteroanterior radiographs from the NIH ChestX-ray14 dataset (20 patients; 8 with no finding, 6 with
+cardiomegaly, 6 with pleural effusion), chosen by `demo/select_demo_images.py`. `demo/run_demo.py` encodes them with each LUCAS
+encoder and, with `--check`, compares the 1,536-value features with `demo/expected_features.npz`; every image must reach a cosine
+similarity of at least 0.9999. No fitted task heads are released, and no data from the study cohorts are included.
+
+```bash
+python demo/run_demo.py --check       # writes demo/output_features.npz and compares it with demo/expected_features.npz
+pytest tests/test_demo.py             # the same check for LUCAS-Tri (pip install pytest)
+```
+
+On a CPU with 8 threads the demo takes about 1 minute for the three encoders and the test about 40 s, using under 2 GB of memory;
+`--device cuda` gives the same features (the demo runs in float32 on either device). The weights download from Hugging Face on
+first use (about 350 MB per encoder). `python demo/download_nih.py` downloads the first ChestX-ray14 archive from the NIH (about
+2 GB, no account needed) and confirms that the bundled images are unmodified.
+
 ## Repository
 
 | Directory | Contents |
@@ -44,6 +61,8 @@ to a linear probe with patient-level bootstrap confidence intervals.
 | `training/` | training code for LUCAS-Tri, LUCAS-CT and LUCAS-Report, with the paper settings in `training/scripts/` |
 | `adaptation/` | feature extraction and few-label linear probes |
 | `tutorial/` | notebook walkthrough |
+| `demo/` | demo radiographs and expected features |
+| `tests/` | demo check |
 
 ## Data preparation
 
@@ -132,3 +151,7 @@ Reference to be added on publication.
 The code is released under the MIT licence (`LICENSE`). The pretrained LUCAS-Tri, LUCAS-CT and LUCAS-Report weights are released for
 non-commercial research use only, under CC BY-NC 4.0. They are not a medical device, must not be used for diagnosis or treatment
 decisions, and do not replace CT.
+
+The demo radiographs are from the ChestX-ray14 dataset, provided by the NIH Clinical Center (https://nihcc.app.box.com/v/ChestXray-NIHCC).
+Wang X, Peng Y, Lu L, Lu Z, Bagheri M, Summers RM. ChestX-ray8: hospital-scale chest X-ray database and benchmarks on
+weakly-supervised classification and localization of common thorax diseases. IEEE CVPR 2017, 3462-3471.
