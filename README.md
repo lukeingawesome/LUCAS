@@ -55,7 +55,7 @@ resizes to 600 px. The training images were made this way. Use the same conversi
 python data_prepare/dicom_to_png.py --src dicoms/ --dst pngs/ --workers 8
 ```
 
-**Training inputs.** Training needs four inputs.
+**Training inputs.** Training needs three inputs.
 
 1. `pairs.parquet`: one row per radiograph-CT pair.
 
@@ -72,15 +72,12 @@ python data_prepare/dicom_to_png.py --src dicoms/ --dst pngs/ --workers 8
    | Column | Meaning |
    |---|---|
    | `object_id` | CT study identifier |
-   | `ct_type_resolved` | `non-contrast`, `contrast` or `ldct` |
-   | `source` | how the protocol was determined; studies whose source is not in `TRUSTED_SOURCES` (`training/ct_data.py`) are left out |
+   | `ct_type_resolved` | `non-contrast`, `contrast` or `ldct`; studies with any other value are left out |
 
 3. A CT feature folder, one pair of files per split, produced by a frozen CT encoder.
-   - `{split}_ids.csv`: `object_id`, `rid`, `split`, `ct_type`, and optionally `embedding_row`.
+   - `{split}_ids.csv`: `object_id`, `rid`, `split`, and optionally `embedding_row`.
    - `{split}_s4_patch.npy`: float array of shape (studies, tokens, width). The paper used 343 tokens of width 1,024.
    - `test_ids.csv` is read only to confirm that no patient appears in two splits. The test features are never read.
-
-4. Optionally, a parquet with a `cxr_image_path` column listing films to leave out.
 
 Check the inputs before training:
 

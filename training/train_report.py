@@ -35,7 +35,6 @@ def parse_args():
     p.add_argument("--vision", required=True)
     p.add_argument("--text", required=True)
     p.add_argument("--output", required=True)
-    p.add_argument("--exclude", default="", help="parquet with a cxr_image_path column of films to leave out")
     p.add_argument("--image-size", type=int, default=560)
     p.add_argument("--max-length", type=int, default=384)
     p.add_argument("--batch-size", type=int, default=48, help="per GPU")
@@ -52,13 +51,11 @@ def parse_args():
     return p.parse_args()
 
 
-def load_split(path, split, exclude=""):
+def load_split(path, split):
     df = pd.read_parquet(path, columns=["split", "rid", "object_id", "cxr_image_path", "train_text"])
     df = df[df.split.eq(split)].copy()
     df["train_text"] = df.train_text.fillna("").astype(str).str.strip()
     df = df[df.train_text.ne("")].drop_duplicates(["cxr_image_path", "train_text"]).reset_index(drop=True)
-    if exclude and Path(exclude).exists():
-        df = df[~df.cxr_image_path.isin(set(pd.read_parquet(exclude).cxr_image_path))].reset_index(drop=True)
     normalized = " " + df.train_text.str.replace(r"\s+", " ", regex=True).str.strip()
     df["text_id"] = normalized.map({t: i for i, t in enumerate(sorted(normalized.unique()))})
     return df
@@ -167,7 +164,7 @@ def main(args):
         (output / "run_config.json").write_text(json.dumps({"args": vars(args), "world_size": world}, indent=1))
 
     tok = load_tokenizer(args.text)
-    train_df, val_df = load_split(args.pairs, "train", args.exclude), load_split(args.pairs, "val", args.exclude)
+    train_df, val_df = load_split(args.pairs, "train"), load_split(args.pairs, "val")
     train_ds = ReportDataset(train_df, tok, args.image_size, args.max_length, True, args.seed)
     val_ds = ReportDataset(val_df, tok, args.image_size, args.max_length, False, args.seed)
     sampler = DistributedSampler(train_ds, world, rank, shuffle=True, seed=args.seed) if world > 1 else None

@@ -13,8 +13,6 @@ from torchvision.transforms import InterpolationMode, v2
 from lucas.text import augment_report, epoch_rng
 
 CT_TYPES = {"non-contrast": 0, "contrast": 1, "ldct": 2}
-TRUSTED_SOURCES = {"ldct-tag", "aorta", "heart", "svc", "declared", "report", "remeasured_hu", "ct_classifier"}
-UNMEASURED_SOURCES = {"report", "remeasured_hu", "ct_classifier"}
 MEAN, STD = 0.5307, 0.2583
 
 
@@ -45,15 +43,13 @@ def _check_partition(frame, key, name):
         raise ValueError(f"{name} crosses train/val/test")
 
 
-def prepare_data(pairs_path, embeddings_root, types_path, feature="s4_patch", exclude_path=None,
+def prepare_data(pairs_path, embeddings_root, types_path, feature="s4_patch",
                  required_splits=("train", "val"), check_images=False):
     """Join radiograph-CT pairs, CT feature rows and CT protocols; return per-split frames and an audit (counts only)."""
     root = Path(embeddings_root)
     pairs = pd.read_parquet(pairs_path, columns=["object_id", "rid", "split", "cxr_image_path", "train_text"])
-    if exclude_path and Path(exclude_path).exists():
-        pairs = pairs[~pairs.cxr_image_path.isin(set(pd.read_parquet(exclude_path).cxr_image_path))].reset_index(drop=True)
     pairs["train_text"] = pairs.train_text.fillna("").astype(str)
-    types = pd.read_parquet(types_path, columns=["object_id", "ct_type_resolved", "source"])
+    types = pd.read_parquet(types_path, columns=["object_id", "ct_type_resolved"])
     if pairs.isna().any().any() or types.object_id.duplicated().any():
         raise ValueError("missing pair fields or duplicate study IDs in the CT type table")
     for column in ("object_id", "rid", "split", "cxr_image_path"):
@@ -81,13 +77,12 @@ def prepare_data(pairs_path, embeddings_root, types_path, feature="s4_patch", ex
                 raise ValueError(f"missing {path}")
             continue
         ids = pd.read_csv(path, dtype=str, keep_default_na=False)
-        if not {"object_id", "rid", "split", "ct_type"} <= set(ids.columns):
-            raise ValueError(f"{path.name} needs object_id, rid, split, ct_type")
+        if not {"object_id", "rid", "split"} <= set(ids.columns):
+            raise ValueError(f"{path.name} needs object_id, rid, split")
         if ids.object_id.duplicated().any() or not ids.split.eq(split).all():
             raise ValueError(f"{path.name}: duplicate studies or wrong split")
         ids["embedding_row"] = (pd.to_numeric(ids.embedding_row).astype(np.int64) if "embedding_row" in ids
                                 else np.arange(len(ids), dtype=np.int64))
-        ids["cache_type"] = ids.ct_type.map(canonical_type)
         ids_by_split[split], id_sha[split] = ids, file_sha256(path)
     all_ids = pd.concat(ids_by_split.values(), ignore_index=True)
     for key in ("object_id", "rid"):
@@ -97,17 +92,16 @@ def prepare_data(pairs_path, embeddings_root, types_path, feature="s4_patch", ex
              "feature": feature, "splits": {}, "errors": []}
     frames = {}
     for split, ids in ids_by_split.items():
-        meta = ids.merge(types[["object_id", "resolved_type", "source"]], on="object_id", how="left", validate="one_to_one")
-        trusted = meta.source.isin(TRUSTED_SOURCES) & meta.resolved_type.isin(CT_TYPES)
-        mismatch = trusted & meta.cache_type.ne(meta.resolved_type) & ~meta.source.isin(UNMEASURED_SOURCES)
-        kept = meta[trusted & ~mismatch].copy()
+        meta = ids.merge(types[["object_id", "resolved_type"]], on="object_id", how="left", validate="one_to_one")
+        typed = meta.resolved_type.isin(CT_TYPES)
+        kept = meta[typed].copy()
         kept["ct_type_id"] = kept.resolved_type.map(CT_TYPES).astype(np.int64)
         part = pairs[pairs.split.eq(split)].merge(kept[["object_id", "rid", "split", "embedding_row", "ct_type_id"]],
                                                   on=["object_id", "rid", "split"], how="inner", validate="many_to_one")
         part["ct_type_name"] = part.ct_type_id.map({v: k for k, v in CT_TYPES.items()})
         part["positive_ids"] = part.image_id.map(part.groupby("image_id", sort=False).study_id.agg(lambda x: sorted(set(x))))
         frames[split] = part.reset_index(drop=True)
-        stats = {"ct_studies": len(ids), "untrusted_type": int((~trusted).sum()), "type_mismatch": int(mismatch.sum()),
+        stats = {"ct_studies": len(ids), "no_protocol": int((~typed).sum()),
                  "studies": int(part.study_id.nunique()), "images": int(part.image_id.nunique()), "pairs": len(part)}
         if split in required_splits:
             path = root / f"{split}_{feature}.npy"

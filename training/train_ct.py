@@ -34,7 +34,6 @@ def parse_args():
     p.add_argument("--embeddings", required=True)
     p.add_argument("--ct-types", required=True)
     p.add_argument("--ct-feature", default="s4_patch")
-    p.add_argument("--exclude", default="", help="parquet with a cxr_image_path column of films to leave out")
     p.add_argument("--vision", required=True)
     p.add_argument("--output", required=True)
     p.add_argument("--projection-dim", type=int, default=512)
@@ -164,7 +163,7 @@ def evaluate(model, frame, args, device, rank, world, tokenizer):
 
 
 def main(args):
-    frames, audit = prepare_data(args.pairs, args.embeddings, args.ct_types, args.ct_feature, args.exclude)
+    frames, audit = prepare_data(args.pairs, args.embeddings, args.ct_types, args.ct_feature)
     if args.text_weight > 0:
         add_text_columns(frames)
     if int(os.getenv("RANK", "0")) == 0:
