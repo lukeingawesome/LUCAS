@@ -14,7 +14,8 @@ mean of the patch tokens (1,536 values), L2-normalised, with a linear head on to
 
 ## Install
 
-Python 3.10 or later and a CUDA GPU for training.
+Tested on Ubuntu 22.04 with Python 3.11, PyTorch 2.8.0 and CUDA 12.8. A CUDA GPU is needed for training; the encoders and the demo also run on a CPU.
+A clean install takes about 10 minutes on a desktop computer, most of it downloading PyTorch (9 minutes measured on a fresh environment).
 
 ```bash
 git clone https://github.com/lukeingawesome/LUCAS.git && cd LUCAS
@@ -93,7 +94,9 @@ python data_prepare/dicom_to_png.py --src dicoms/ --dst pngs/ --workers 8
    | `object_id` | CT study identifier |
    | `ct_type_resolved` | `non-contrast`, `contrast` or `ldct`; studies with any other value are left out |
 
-3. A CT feature folder, one pair of files per split, produced by a frozen CT encoder.
+3. A CT feature folder, one pair of files per split, produced by a frozen CT encoder. The paper used a CT encoder trained with
+   [JECT](https://arxiv.org/abs/2611.31849) on institutional CT scans and CT-RATE; any CT encoder that
+   writes the files below can be used.
    - `{split}_ids.csv`: `object_id`, `rid`, `split`, and optionally `embedding_row`.
    - `{split}_s4_patch.npy`: float array of shape (studies, tokens, width). The paper used 343 tokens of width 1,024.
    - `test_ids.csv` is read only to confirm that no patient appears in two splits. The test features are never read.
