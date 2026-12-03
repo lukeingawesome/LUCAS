@@ -41,7 +41,7 @@ to a linear probe with patient-level bootstrap confidence intervals.
 `demo/images/` holds 20 posteroanterior radiographs from the NIH ChestX-ray14 dataset (20 patients; 8 with no finding, 6 with
 cardiomegaly, 6 with pleural effusion), chosen by `demo/select_demo_images.py`. `demo/run_demo.py` encodes them with each LUCAS
 encoder and, with `--check`, compares the 1,536-value features with `demo/expected_features.npz`; every image must reach a cosine
-similarity of at least 0.9999. No fitted task heads are released, and no data from the study cohorts are included.
+similarity of at least 0.9999. No data from the study cohorts are included.
 
 ```bash
 python demo/run_demo.py --check       # writes demo/output_features.npz and compares it with demo/expected_features.npz
